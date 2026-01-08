@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "5000:5000" # host:container ports
+    volumes:
+      # <host path>:<container path>
+      # idea behind using volumes: Makes container live-synced with your code
+      # Keeps backend dependencies isolated inside the container
+      - "./backend:/app" # “Mirror my local folder into the container”
+      - /app/node_modules # “Keep the container’s dependencies safe from the host folder”
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+  
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    volumes: 
+      - "./frontend:/app"
+      - /app/node_modules
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
+    command: npm run dev
